@@ -160,6 +160,12 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                 <strong className="text-[#F3F6FA]">Espace / Clic Droit</strong> : Nova Solaire
               </span>
             </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Crosshair className="w-3.5 h-3.5 text-[#38F9D7]" />
+              <span>
+                <strong className="text-[#F3F6FA]">Tactile</strong> : moitié gauche pour se déplacer, moitié droite pour viser et tirer
+              </span>
+            </span>
           </div>
 
           {/* Aim Mode Selector */}

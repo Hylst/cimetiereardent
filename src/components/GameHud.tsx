@@ -288,7 +288,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {/* Subtle Bottom Hint Bar */}
       <div className="w-full px-6 pb-2.5 flex justify-center pointer-events-none">
         <div className="text-[11px] text-[#64748B] font-mono-tabular bg-[#080B14]/60 px-3 py-0.5 rounded-full border border-slate-800/60">
-          ZQSD / Flèches : Se déplacer &bull; Sanctuaire Central : Soin + Cadence &bull; Espace / Clic Droit : Nova Lumineuse
+          ZQSD / Flèches ou joystick : Se déplacer &bull; Tactile : viser et tirer à droite &bull; Espace / Clic Droit / NOVA : Nova Lumineuse
         </div>
       </div>
     </div>

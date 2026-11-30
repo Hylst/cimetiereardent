@@ -27,6 +27,7 @@ import {
 } from './canvas/graveyardRenderer';
 import { soundEngine } from './audio/soundEngine';
 import { TitleOverlay } from './components/TitleOverlay';
+import { TouchControls } from './components/TouchControls';
 import { GameHud } from './components/GameHud';
 import { LevelUpModal } from './components/LevelUpModal';
 import { GameOverModal, PauseModal } from './components/EndAndPauseModals';
@@ -153,6 +154,7 @@ export function App() {
     y: window.innerHeight / 2,
   });
   const mouseDownRef = useRef<boolean>(false);
+  const touchMoveRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   // Wave & Spawner Refs
   const nextEntityIdRef = useRef<number>(1);
@@ -552,6 +554,13 @@ export function App() {
     };
   }, [triggerNova]);
 
+  useEffect(() => {
+    if (gamePhase !== 'playing') {
+      touchMoveRef.current = { x: 0, y: 0 };
+      mouseDownRef.current = false;
+    }
+  }, [gamePhase]);
+
   // Keep heroIdRef synced when user switches hero on Title Overlay
   useEffect(() => {
     heroIdRef.current = selectedHero;
@@ -682,6 +691,16 @@ export function App() {
         if (keys.has('KeyS') || keys.has('ArrowDown')) moveY += 1;
         if (keys.has('KeyA') || keys.has('KeyQ') || keys.has('ArrowLeft')) moveX -= 1;
         if (keys.has('KeyD') || keys.has('ArrowRight')) moveX += 1;
+
+        const touchMove = touchMoveRef.current;
+        moveX += touchMove.x;
+        moveY += touchMove.y;
+
+        const inputLength = Math.hypot(moveX, moveY);
+        if (inputLength > 1) {
+          moveX /= inputLength;
+          moveY /= inputLength;
+        }
       }
 
       if (moveX !== 0 || moveY !== 0) {
@@ -1327,6 +1346,7 @@ export function App() {
         mousePosRef.current = { x: e.clientX, y: e.clientY };
       }}
       onMouseDown={(e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
         if (e.button === 2) {
           e.preventDefault();
           triggerNova();
@@ -1340,13 +1360,29 @@ export function App() {
       onContextMenu={(e) => {
         e.preventDefault();
       }}
+      onTouchStart={(e) => {
+        if (phaseRef.current !== 'playing') return;
+        if ((e.target as HTMLElement).closest('button')) return;
+        const touch = e.changedTouches[0];
+        if (!touch) return;
+        mousePosRef.current = { x: touch.clientX, y: touch.clientY };
+        mouseDownRef.current = true;
+      }}
       onTouchMove={(e) => {
-        if (e.touches[0]) {
+        if (phaseRef.current !== 'playing') return;
+        const touch = e.touches[0];
+        if (touch) {
           mousePosRef.current = {
-            x: e.touches[0].clientX,
-            y: e.touches[0].clientY,
+            x: touch.clientX,
+            y: touch.clientY,
           };
         }
+      }}
+      onTouchEnd={() => {
+        mouseDownRef.current = false;
+      }}
+      onTouchCancel={() => {
+        mouseDownRef.current = false;
       }}
     >
       {/* Full-Viewport Interactive Graveyard Canvas */}
@@ -1356,6 +1392,19 @@ export function App() {
           gamePhase === 'playing' && aimMode === 'cursor' ? 'cursor-none' : 'cursor-default'
         }`}
       />
+
+      {gamePhase === 'playing' && (
+        <TouchControls
+          onMove={(x, y) => {
+            touchMoveRef.current = { x, y };
+          }}
+          onEnd={() => {
+            touchMoveRef.current = { x: 0, y: 0 };
+          }}
+          onNova={triggerNova}
+          novaCooldown={hudPlayer.novaCooldown}
+        />
+      )}
 
       {/* 1. Title Screen Overlay (Translucent over live graveyard canvas) */}
       {gamePhase === 'title' && (

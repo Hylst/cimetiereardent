@@ -1370,7 +1370,7 @@ export function App() {
       }}
       onTouchMove={(e) => {
         if (phaseRef.current !== 'playing') return;
-        const touch = e.touches[0];
+        const touch = e.changedTouches[0];
         if (touch) {
           mousePosRef.current = {
             x: touch.clientX,
